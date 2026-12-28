@@ -184,6 +184,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .loan-picker-empty { padding: 8px 10px; color: var(--text-2); font-size: 12px; }
 .loan-picker-selected { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--accent-bg); border-radius: var(--radius); color: var(--text); font-size: 12.5px; font-weight: 500; }
 .loan-picker-selected > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.num-seccion + .num-seccion { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+.num-seccion h4 { margin-bottom: 8px; font: 700 14px var(--font-display); }
+.num-serie { margin-bottom: 14px; }
+.num-resumen { margin-bottom: 6px; color: var(--text-2); font-size: 12.5px; }
+.num-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 170px; overflow-y: auto; padding: 2px; }
+.num-chip { padding: 5px 10px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); color: var(--text); font: 500 12px var(--font-mono); cursor: pointer; }
+.num-chip:hover { background: var(--accent-bg); }
+.num-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.num-nota { margin-top: 6px; color: var(--text-2); font-size: 12px; }
+.num-nota summary { cursor: pointer; }
 .loan-picker-selected > i { color: var(--accent); font-size: 16px; }
 .destruccion-sub { margin-top: 3px; color: var(--text-3); font-size: 11px; }
 .info-box.destruccion-info { background: var(--danger-bg); color: var(--text); margin-bottom: 1rem; }
