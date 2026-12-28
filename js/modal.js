@@ -231,6 +231,8 @@ async function saveRecord() {
     return;
   }
 
+  if(type === 'reintegro_inactivo') return confirmarReintegro();
+
   if(type === 'destruccion_envio') {
     const btn = document.getElementById('btn-save');
     btn.disabled = true;
@@ -350,5 +352,5 @@ async function deleteRecord(table, id, section, label) {
   else if(section==='destruccion') loadDestruccion();
 }
 
-function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); editingId=null; destruccionCajaId=null; uploadedFotoUrl=null; bajaRecordData=null; document.getElementById('btn-save').innerHTML = '<i class="ti ti-check"></i> Guardar'; }
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); editingId=null; destruccionCajaId=null; uploadedFotoUrl=null; bajaRecordData=null; reintegroRecordData=null; document.getElementById('btn-save').innerHTML = '<i class="ti ti-check"></i> Guardar'; }
 function closeModalOutside(e) { if(e.target===document.getElementById('modal-overlay')) closeModal(); }

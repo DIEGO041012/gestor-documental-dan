@@ -30,7 +30,7 @@ async function loadGestion() {
       {label:'Editar', icon:'edit', onclick:`editRecord('${editType}','${r.id}')`},
       ...loanMenuItems(gestionTab === 'activos' ? 'Gestión humana — Activos' : 'Gestión humana — Inactivos', r.id, loan),
       ...(loan ? [] : [
-        ...(gestionTab === 'activos' ? [{label:'Dar de baja', icon:'user-x', onclick:`openBajaModal('${r.id}')`}] : []),
+        ...(gestionTab === 'activos' ? [{label:'Dar de baja', icon:'user-x', onclick:`openBajaModal('${r.id}')`}] : [{label:'Reintegrar', icon:'user-check', onclick:`openReintegroModal('${r.id}')`}]),
         {separator:true},
         {label:'Eliminar', icon:'trash', danger:true, onclick:`deleteRecord('${dbTable}','${r.id}','gestion',${jsArg(r.nombre)})`}
       ])
@@ -67,3 +67,48 @@ async function openBajaModal(id) {
   document.getElementById('modal-overlay').classList.add('open');
 }
 
+// ── REINTEGRAR (mover inactivo -> activo) ───────────────────────────────────
+async function openReintegroModal(id) {
+  const { data, error } = await sb.from('personal_inactivo').select('*').eq('id', id).single();
+  if(error || !data) { toast('Error al cargar el registro', 'error'); return; }
+  currentModal = 'reintegro_inactivo';
+  editingId = id;
+  reintegroRecordData = data;
+  document.getElementById('modal-title').textContent = `Reintegrar: ${data.nombre}`;
+  document.getElementById('modal-body').innerHTML = `<div class="form-grid">
+    <div class="form-field full">
+      <p style="font-size:13px;color:var(--text-2);line-height:1.5">Este registro volverá de <strong>Personal inactivo</strong> a <strong>Personal activo</strong>. La fecha de salida y la ubicación no se conservan, porque Personal activo no tiene esos datos.</p>
+    </div>
+    <div class="form-field"><label>Cédula</label><input value="${escapeHtml(data.cedula)}" disabled></div>
+    <div class="form-field"><label>Fecha de salida</label><input value="${escapeHtml(data.fecha_final||'-')}" disabled></div>
+    <div class="form-field full"><label>Ubicación (caja)</label><input value="${escapeHtml(data.ubicacion||'-')}" disabled></div>
+    <div class="form-field full"><label>Fecha de ingreso</label><input type="date" id="f-reintegro-fecha" value="${escapeHtml(String(data.fecha_inicio||'').slice(0,10))}"><p style="font-size:12px;color:var(--text-2);margin-top:4px">Es la fecha de ingreso original. Cámbiala si la persona entra con un contrato nuevo.</p></div>
+  </div>`;
+  document.getElementById('btn-save').innerHTML = '<i class="ti ti-user-check"></i> Confirmar reintegro';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+async function confirmarReintegro() {
+  const r = reintegroRecordData;
+  if(!r) { toast('No se encontró el registro de origen', 'error'); return; }
+  const fecha = val('f-reintegro-fecha');
+  if(!fecha) { toast('Ingresa la fecha de ingreso', 'error'); return; }
+  const [año, mes, dia] = fecha.split('-').map(Number);
+  const btn = document.getElementById('btn-save');
+  btn.disabled = true;
+  try {
+    const { data: existentes, error: exErr } = await sb.from('personal_activo').select('id').eq('cedula', r.cedula).limit(1);
+    if(exErr) { toast('No se pudo verificar la cédula: ' + exErr.message, 'error'); return; }
+    if(existentes.length) { toast(`Ya hay un registro activo con la cédula ${r.cedula}`, 'error'); return; }
+    const { error: insErr } = await sb.from('personal_activo').insert([{ nombre: r.nombre, cedula: r.cedula, año, mes, dia, foto_url: r.foto_url || null }]);
+    if(insErr) { toast('Error al reintegrar el registro: ' + insErr.message, 'error'); return; }
+    const { error: delErr } = await sb.from('personal_inactivo').delete().eq('id', r.id);
+    if(delErr) toast('Se creó en activos pero no se pudo quitar de inactivos: ' + delErr.message, 'error');
+    else toast(`${r.nombre} volvió a Personal activo`);
+    closeModal();
+    loadGestion();
+    loadDashboard();
+  } finally {
+    btn.disabled = false;
+  }
+}
